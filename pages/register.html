@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription — OTAKU MARKET</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/home.css" />
+  <style>
+    .auth-wrapper {
+      max-width: 460px;
+      margin: 32px auto;
+      padding: 24px 20px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-purple);
+      background-color: var(--bg-elevated);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 10px var(--accent-purple-glow);
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <a href="../index.html" class="brand-logo">
+        <span>⚔️</span>
+        <span>OTAKU <span>MARKET</span></span>
+      </a>
+      <a href="login.html" class="btn btn-outline-purple" data-i18n="nav_login">Connexion</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="system-card auth-wrapper">
+      <h1 style="font-size: 1.45rem; margin-bottom: 6px;" data-i18n="register_title">Créer un compte Chasseur</h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+        Rejoins la communauté internationale OTAKU MARKET.
+      </p>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="username" data-i18n="label_username">Nom d'utilisateur</label>
+          <input type="text" id="username" class="form-control" placeholder="Ex: SungJinWoo" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email" data-i18n="label_email">Adresse email</label>
+          <input type="email" id="email" class="form-control" placeholder="chasseur@exemple.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password" data-i18n="label_password">Mot de passe</label>
+          <input type="password" id="password" class="form-control" minlength="6" placeholder="Minimum 6 caractères" required />
+        </div>
+
+        <div class="form-group">
+          <label for="country" data-i18n="label_country">Pays</label>
+          <select id="country" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="city" data-i18n="label_city">Ville</label>
+          <input type="text" id="city" class="form-control" placeholder="Ex: Lubumbashi, Paris, Tokyo..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp" data-i18n="label_whatsapp">Numéro WhatsApp international (sans +)</label>
+          <input type="tel" id="whatsapp" class="form-control" placeholder="Ex: 243970000000" required />
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;" data-i18n="btn_register">
+          S'inscrire
+        </button>
+
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+
+      <p style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-muted);">
+        Déjà un compte ? <a href="login.html" style="color: var(--accent-purple); font-weight: 700;">Se connecter</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase.js"></script>
+  <script src="../js/translations.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const countrySelect = document.getElementById('country');
+      const whatsappInput = document.getElementById('whatsapp');
+
+      // Remplit la liste des pays (sans "ALL")
+      const countries = COUNTRIES_DATA.filter((c) => c.code !== 'ALL');
+      countrySelect.innerHTML = countries
+        .map((c) => `<option value="${c.code}">${c.flag} ${c.name} (+${c.dial})</option>`)
+        .join('');
+
+      // Préremplit l'indicatif téléphonique lors du changement de pays
+      countrySelect.addEventListener('change', () => {
+        const selected = countries.find((c) => c.code === countrySelect.value);
+        if (selected && selected.dial && !whatsappInput.value) {
+          whatsappInput.placeholder = `Ex: ${selected.dial}970000000`;
+        }
+      });
+
+      const form = document.getElementById('registerForm');
+      const statusMsg = document.getElementById('statusMsg');
+      const submitBtn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusMsg.textContent = t('loading');
+        statusMsg.style.color = 'var(--text-muted)';
+        submitBtn.disabled = true;
+
+        try {
+          const result = await registerUser({
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+            countryCode: countrySelect.value,
+            city: document.getElementById('city').value,
+            whatsapp: whatsappInput.value
+          });
+
+          if (result.session) {
+            statusMsg.textContent = '✅ Compte créé ! Redirection...';
+            statusMsg.style.color = 'var(--accent-whatsapp)';
+            setTimeout(() => {
+              window.location.href = '../index.html';
+            }, 1000);
+          } else {
+            statusMsg.textContent = '📩 Vérifie ta boîte email pour confirmer ton compte avant de te connecter.';
+            statusMsg.style.color = 'var(--accent-orange)';
+          }
+        } catch (err) {
+          statusMsg.textContent = '❌ ' + (err.message || 'Erreur lors de l’inscription.');
+          statusMsg.style.color = '#FF5C7C';
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

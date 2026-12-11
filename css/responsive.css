@@ -1,0 +1,42 @@
+/* =================================================================
+   OTAKU MARKET — RESPONSIVE DESIGN (MOBILE FIRST)
+   ================================================================= */
+
+/* Très petits écrans (< 360px) */
+@media (max-width: 359px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* Tablettes (>= 640px) */
+@media (min-width: 640px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .hero-title {
+    font-size: 2.3rem;
+  }
+}
+
+/* Ordinateurs (>= 1024px) */
+@media (min-width: 1024px) {
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .hero-section {
+    padding: 52px 0 38px;
+  }
+
+  .hero-title {
+    font-size: 2.7rem;
+  }
+}

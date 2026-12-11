@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publier une annonce — OTAKU MARKET</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/home.css" />
+  <style>
+    .publish-wrapper {
+      max-width: 620px;
+      margin: 24px auto 40px;
+      padding: 22px 18px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-purple);
+      background-color: var(--bg-elevated);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 10px var(--accent-purple-glow);
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .preview-box {
+      margin-top: 10px;
+      border: 1px dashed var(--border-purple);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      background-color: var(--bg-elevated);
+      display: none;
+    }
+    .preview-box img {
+      max-height: 240px;
+      margin: 0 auto;
+      border-radius: var(--radius-sm);
+      object-fit: contain;
+    }
+    .status-msg {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: 600;
+    }
+    @media (max-width: 480px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <a href="../index.html" class="brand-logo">
+        <span>⚔️</span>
+        <span>OTAKU <span>MARKET</span></span>
+      </a>
+      <div class="header-controls">
+        <a href="account.html" class="btn btn-outline-purple" data-i18n="nav_account">Mon compte</a>
+        <a href="../index.html" class="btn btn-outline-purple">Accueil</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="system-card publish-wrapper">
+      <h1 style="font-size: 1.45rem; margin-bottom: 6px;" data-i18n="publish_title">Publier une annonce</h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+        Mets en ligne ton article anime/manga et reçois des contacts directs sur WhatsApp.
+      </p>
+
+      <form id="publishForm">
+        <div class="form-group">
+          <label for="title" data-i18n="label_title">Titre du produit</label>
+          <input type="text" id="title" class="form-control" maxlength="120" placeholder="Ex: Figurine Gojo Satoru 22cm" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="price" data-i18n="label_price">Prix</label>
+            <input type="number" id="price" class="form-control" min="0" step="any" placeholder="Ex: 45000 ou 25" required />
+          </div>
+
+          <div class="form-group">
+            <label for="currency" data-i18n="label_currency">Devise</label>
+            <select id="currency" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="category" data-i18n="label_category">Catégorie</label>
+            <select id="category" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="condition" data-i18n="label_condition">État</label>
+            <select id="condition" class="form-control" required>
+              <option value="Neuf">Neuf</option>
+              <option value="Occasion">Occasion</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="country" data-i18n="label_country">Pays</label>
+            <select id="country" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="city" data-i18n="label_city">Ville</label>
+            <input type="text" id="city" class="form-control" placeholder="Ex: Lubumbashi" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp" data-i18n="label_whatsapp">Numéro WhatsApp international (sans +)</label>
+          <input type="tel" id="whatsapp" class="form-control" placeholder="Ex: 243970000000" required />
+        </div>
+
+        <div class="form-group">
+          <label for="description" data-i18n="label_description">Description</label>
+          <textarea id="description" class="form-control" rows="4" maxlength="1000" placeholder="État exact, dimensions, édition, modalités de remise..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="imageFile" data-i18n="label_photo">Photo du produit (Max 5 Mo)</label>
+          <input type="file" id="imageFile" class="form-control" accept="image/jpeg,image/jpg,image/png,image/webp" required />
+          <div id="previewBox" class="preview-box">
+            <img id="previewImg" src="" alt="Aperçu du produit" />
+          </div>
+        </div>
+
+        <div class="safety-banner" style="margin: 16px 0;" data-i18n="safety_warning">
+          ⚠️ Prudence : Aucun paiement n’est effectué sur le site. Organisez la remise ou la livraison directement avec le vendeur.
+        </div>
+
+        <button type="submit" id="publishBtn" class="btn btn-primary" style="width: 100%;" data-i18n="btn_publish">
+          Publier maintenant
+        </button>
+
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase.js"></script>
+  <script src="../js/translations.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/products.js"></script>
+  <script src="../js/publish.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Vérifie que l'utilisateur est connecté
+      const user = await requireAuth('login.html');
+      if (!user) return;
+
+      const countrySelect = document.getElementById('country');
+      const currencySelect = document.getElementById('currency');
+      const categorySelect = document.getElementById('category');
+      const cityInput = document.getElementById('city');
+      const whatsappInput = document.getElementById('whatsapp');
+      const imageInput = document.getElementById('imageFile');
+      const previewBox = document.getElementById('previewBox');
+      const previewImg = document.getElementById('previewImg');
+      const form = document.getElementById('publishForm');
+      const statusMsg = document.getElementById('statusMsg');
+      const publishBtn = document.getElementById('publishBtn');
+
+      // Remplit les pays
+      const countries = COUNTRIES_DATA.filter((c) => c.code !== 'ALL');
+      countrySelect.innerHTML = countries
+        .map((c) => `<option value="${c.code}">${c.flag} ${c.name}</option>`)
+        .join('');
+
+      // Remplit les devises
+      currencySelect.innerHTML = CURRENCIES_LIST.map(
+        (curr) => `<option value="${curr.code}">${curr.label}</option>`
+      ).join('');
+
+      // Remplit les catégories depuis Supabase (avec secours)
+      let categories = await fetchCategories();
+      if (!categories || categories.length === 0) {
+        categories = [
+          { name: 'Figurines', slug: 'figurines' },
+          { name: 'Posters / Affiches', slug: 'posters' },
+          { name: 'T-Shirts / Hoodies', slug: 'vetements' },
+          { name: 'Mangas / Light Novels', slug: 'mangas' },
+          { name: 'Accessoires', slug: 'accessoires' },
+          { name: 'Cosplay', slug: 'cosplay' },
+          { name: 'Jeux vidéo', slug: 'jeux-video' },
+          { name: 'Cartes à collectionner', slug: 'cartes' },
+          { name: 'Décoration Otaku', slug: 'decoration' },
+          { name: 'Collections rares', slug: 'collections-rares' }
+        ];
+      }
+      categorySelect.innerHTML = categories
+        .map((cat) => `<option value="${escapeHtml(cat.slug || cat.name)}">${escapeHtml(cat.name)}</option>`)
+        .join('');
+
+      // Préremplit depuis le profil vendeur si disponible
+      const profile = await loadSellerProfile(user.id);
+      if (profile) {
+        if (profile.country_code) countrySelect.value = profile.country_code;
+        if (profile.preferred_currency) currencySelect.value = profile.preferred_currency;
+        if (profile.city) cityInput.value = profile.city;
+        if (profile.whatsapp_number) whatsappInput.value = profile.whatsapp_number;
+      }
+
+      // Aperçu instantané de la photo sélectionnée
+      imageInput.addEventListener('change', () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) {
+          previewBox.style.display = 'none';
+          return;
+        }
+        try {
+          validateProductImage(file);
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            previewImg.src = ev.target.result;
+            previewBox.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
+          statusMsg.textContent = '';
+        } catch (err) {
+          previewBox.style.display = 'none';
+          imageInput.value = '';
+          statusMsg.textContent = '❌ ' + err.message;
+          statusMsg.style.color = '#FF5C7C';
+        }
+      });
+
+      // Soumission du formulaire de publication
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        publishBtn.disabled = true;
+        statusMsg.textContent = '⏳ Envoi de la photo et création de l’annonce...';
+        statusMsg.style.color = 'var(--text-muted)';
+
+        try {
+          const file = imageInput.files && imageInput.files[0];
+          const created = await createProductListing({
+            userId: user.id,
+            title: document.getElementById('title').value,
+            price: document.getElementById('price').value,
+            currencyCode: currencySelect.value,
+            category: categorySelect.value,
+            condition: document.getElementById('condition').value,
+            countryCode: countrySelect.value,
+            city: cityInput.value,
+            whatsapp: whatsappInput.value,
+            description: document.getElementById('description').value,
+            imageFile: file
+          });
+
+          statusMsg.textContent = '✅ Annonce publiée avec succès ! Redirection...';
+          statusMsg.style.color = 'var(--accent-whatsapp)';
+
+          setTimeout(() => {
+            window.location.href = `product.html?id=${encodeURIComponent(created.id)}`;
+          }, 900);
+        } catch (err) {
+          statusMsg.textContent = '❌ ' + (err.message || 'Erreur lors de la publication.');
+          statusMsg.style.color = '#FF5C7C';
+          publishBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

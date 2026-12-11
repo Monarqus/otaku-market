@@ -1,0 +1,171 @@
+/* =================================================================
+   OTAKU MARKET — STYLES GLOBAUX (THÈME SOLO LEVELING)
+   ================================================================= */
+
+:root {
+  --bg-dark: #100B1C;
+  --bg-card: #181129;
+  --bg-elevated: #22183A;
+  --accent-purple: #9B5CFF;
+  --accent-purple-glow: rgba(155, 92, 255, 0.35);
+  --accent-orange: #FF8A28;
+  --accent-orange-hover: #FF9E4D;
+  --accent-whatsapp: #20C875;
+  --text-light: #F7F2FF;
+  --text-muted: #B8AED0;
+  --border-purple: rgba(155, 92, 255, 0.45);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: var(--text-light);
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Boutons inspirés du système Solo Leveling */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  min-height: 44px; /* Confort tactile mobile */
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--accent-orange);
+  color: #100B1C;
+  box-shadow: 0 0 14px rgba(255, 138, 40, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-orange-hover);
+}
+
+.btn-outline-purple {
+  background-color: rgba(155, 92, 255, 0.1);
+  border-color: var(--border-purple);
+  color: var(--text-light);
+}
+
+.btn-outline-purple:hover {
+  background-color: rgba(155, 92, 255, 0.22);
+  box-shadow: 0 0 14px var(--accent-purple-glow);
+}
+
+.btn-whatsapp {
+  background-color: var(--accent-whatsapp);
+  color: #091710;
+  font-weight: 700;
+}
+
+/* Carte système */
+.system-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-purple);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 18px rgba(155, 92, 255, 0.12);
+}
+
+/* =================================================================
+   OEIL DE POUVOIR EN ROTATION & CHANGEMENT CONTINU
+   ================================================================= */
+.eye-system-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: rgba(24, 9, 34, 0.9);
+  border: 1px solid rgba(255, 42, 85, 0.55);
+  box-shadow: 0 0 16px rgba(255, 42, 85, 0.25), inset 0 0 10px rgba(168, 85, 247, 0.18);
+  margin-bottom: 14px;
+  user-select: none;
+}
+
+.eye-orbit-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 42, 85, 0.25) 0%, transparent 72%);
+}
+
+.power-eye-svg {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+
+#eyeSpinLayer {
+  transform-origin: 50px 50px;
+  animation: eyeContinuousSpin 2.6s linear infinite;
+}
+
+.eye-stage-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FF758F;
+  transition: color 0.3s ease;
+}
+
+@keyframes eyeContinuousSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

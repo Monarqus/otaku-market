@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Détail de l'annonce — OTAKU MARKET</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/home.css" />
+  <style>
+    .product-detail-card {
+      max-width: 780px;
+      margin: 24px auto 40px;
+      padding: 20px;
+    }
+    .product-detail-img-wrap {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-purple);
+      margin-bottom: 18px;
+      max-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-detail-img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+    }
+    .product-detail-title {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .product-detail-price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-orange);
+      margin-bottom: 12px;
+    }
+    .product-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .info-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-purple);
+      color: var(--text-muted);
+    }
+    .product-description {
+      white-space: pre-line;
+      line-height: 1.6;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      font-size: 0.96rem;
+    }
+    .actions-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .report-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-purple);
+      display: none;
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <a href="../index.html" class="brand-logo">
+        <span>⚔️</span>
+        <span>OTAKU <span>MARKET</span></span>
+      </a>
+      <div class="header-controls">
+        <a href="publish.html" class="btn btn-primary" data-i18n="nav_sell">Vendre</a>
+        <a href="../index.html" class="btn btn-outline-purple">Accueil</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="productContainer" class="system-card product-detail-card">
+      <p style="color: var(--text-muted);" data-i18n="loading">Chargement du système...</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase.js"></script>
+  <script src="../js/translations.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/products.js"></script>
+  <script>
+    function getProductIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id');
+    }
+
+    function buildWhatsAppUrl(product) {
+      const cleanPhone = String(product.whatsapp_number || '').replace(/\D/g, '');
+      const priceStr = formatProductPrice(product);
+      const message = `Bonjour ! Je suis intéressé(e) par ton annonce "${product.title}" (${priceStr}) sur OTAKU MARKET.`;
+      return `https://wa.me/${encodeURIComponent(cleanPhone)}?text=${encodeURIComponent(message)}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('productContainer');
+      const productId = getProductIdFromUrl();
+
+      if (!productId || !supabaseClient) {
+        container.innerHTML = `<p style="color: #FF5C7C;">Annonce introuvable.</p>`;
+        return;
+      }
+
+      const { data: product, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .eq('id', productId)
+        .single();
+
+      if (error || !product) {
+        container.innerHTML = `<p style="color: #FF5C7C;">Cette annonce n'existe pas ou a été supprimée.</p>`;
+        return;
+      }
+
+      document.title = `${product.title} — OTAKU MARKET`;
+
+      const currentUser = await getCurrentUser();
+      let isFavorite = false;
+
+      if (currentUser) {
+        const { data: favRow } = await supabaseClient
+          .from('favorites')
+          .select('id')
+          .eq('user_id', currentUser.id)
+          .eq('product_id', product.id)
+          .maybeSingle();
+        isFavorite = Boolean(favRow);
+      }
+
+      const safeTitle = escapeHtml(product.title);
+      const safeDesc = escapeHtml(product.description || '');
+      const safeCategory = escapeHtml(product.category || '');
+      const safeLocation = escapeHtml([product.city, product.country].filter(Boolean).join(', '));
+      const conditionLabel = escapeHtml(formatCondition(product.condition));
+      const priceLabel = formatProductPrice(product);
+      const imgSrc = product.image_url ? escapeHtml(product.image_url) : '../assets/images/placeholder.png';
+      const waLink = buildWhatsAppUrl(product);
+
+      container.innerHTML = `
+        <div class="product-detail-img-wrap">
+          <img src="${imgSrc}" alt="${safeTitle}" class="product-detail-img" onerror="this.style.display='none';" />
+        </div>
+
+        <h1 class="product-detail-title">${safeTitle}</h1>
+        <div class="product-detail-price">${priceLabel}</div>
+
+        <div class="product-tags">
+          ${conditionLabel ? `<span class="info-pill">📦 ${conditionLabel}</span>` : ''}
+          ${safeCategory ? `<span class="info-pill">🏷️ ${safeCategory}</span>` : ''}
+          ${safeLocation ? `<span class="info-pill">📍 ${safeLocation}</span>` : ''}
+          ${product.is_sold ? `<span class="info-pill" style="color:#FF5C7C;border-color:#FF5C7C;">${escapeHtml(t('sold_badge'))}</span>` : ''}
+        </div>
+
+        <p class="product-description">${safeDesc}</p>
+
+        <div class="actions-row">
+          <a href="${escapeHtml(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width:100%;">
+            💬 ${escapeHtml(t('contact_whatsapp'))}
+          </a>
+
+          <div class="secondary-actions">
+            <button type="button" id="favBtn" class="btn btn-outline-purple">
+              ${isFavorite ? '💜 Dans les favoris' : '🤍 Favoris'}
+            </button>
+            <button type="button" id="reportToggleBtn" class="btn btn-outline-purple">
+              🚩 Signaler
+            </button>
+          </div>
+        </div>
+
+        <div id="reportBox" class="report-box">
+          <label for="reportReason" style="display:block;font-size:0.85rem;margin-bottom:6px;color:var(--text-muted);">
+            Motif du signalement :
+          </label>
+          <select id="reportReason" class="form-control" style="width:100%;padding:10px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-purple);margin-bottom:10px;">
+            <option value="Arnaque ou fraude suspectée">Arnaque ou fraude suspectée</option>
+            <option value="Contenu interdit ou inapproprié">Contenu interdit ou inapproprié</option>
+            <option value="Fausse annonce ou produit indisponible">Fausse annonce ou produit indisponible</option>
+            <option value="Autre">Autre</option>
+          </select>
+          <button type="button" id="sendReportBtn" class="btn btn-primary" style="width:100%;">Envoyer le signalement</button>
+        </div>
+
+        <div class="safety-banner" style="margin-top:18px;">
+          ${escapeHtml(t('safety_warning'))}
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+      `;
+
+      const favBtn = document.getElementById('favBtn');
+      const reportToggleBtn = document.getElementById('reportToggleBtn');
+      const reportBox = document.getElementById('reportBox');
+      const sendReportBtn = document.getElementById('sendReportBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      favBtn.addEventListener('click', async () => {
+        const user = await getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        favBtn.disabled = true;
+        try {
+          if (isFavorite) {
+            await supabaseClient
+              .from('favorites')
+              .delete()
+              .eq('user_id', user.id)
+              .eq('product_id', product.id);
+            isFavorite = false;
+            favBtn.textContent = '🤍 Favoris';
+            statusMsg.textContent = 'Retiré des favoris.';
+            statusMsg.style.color = 'var(--text-muted)';
+          } else {
+            await supabaseClient
+              .from('favorites')
+              .insert({ user_id: user.id, product_id: product.id });
+            isFavorite = true;
+            favBtn.textContent = '💜 Dans les favoris';
+            statusMsg.textContent = '✅ Ajouté aux favoris !';
+            statusMsg.style.color = 'var(--accent-whatsapp)';
+          }
+        } catch (err) {
+          statusMsg.textContent = '❌ ' + err.message;
+          statusMsg.style.color = '#FF5C7C';
+        } finally {
+          favBtn.disabled = false;
+        }
+      });
+
+      reportToggleBtn.addEventListener('click', async () => {
+        const user = await getCurrentUser();
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        reportBox.style.display = reportBox.style.display === 'block' ? 'none' : 'block';
+      });
+
+      sendReportBtn.addEventListener('click', async () => {
+        const user = await requireAuth('login.html');
+        if (!user) return;
+
+        const reason = document.getElementById('reportReason').value;
+        sendReportBtn.disabled = true;
+
+        try {
+          const { error: repErr } = await supabaseClient.from('reports').insert({
+            product_id: product.id,
+            reporter_id: user.id,
+            reason: reason
+          });
+          if (repErr) throw repErr;
+
+          reportBox.style.display = 'none';
+          statusMsg.textContent = '✅ Signalement enregistré. Merci pour la sécurité de la communauté.';
+          statusMsg.style.color = 'var(--accent-orange)';
+        } catch (err) {
+          statusMsg.textContent = '❌ ' + err.message;
+          statusMsg.style.color = '#FF5C7C';
+        } finally {
+          sendReportBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

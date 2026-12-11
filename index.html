@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTAKU MARKET — YOUR ANIME UNIVERSE. YOUR MARKET.</title>
+  <meta name="description" content="Découvrez, achetez et vendez des produits animes, mangas, figurines et cosplays partout dans le monde." />
+
+  <!-- Open Graph pour le partage -->
+  <meta property="og:title" content="OTAKU MARKET — YOUR ANIME UNIVERSE. YOUR MARKET." />
+  <meta property="og:description" content="Marketplace international communautaire pour les passionnés d'animes et de mangas." />
+  <meta property="og:type" content="website" />
+
+  <!-- Feuilles de style -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header class="main-header">
+    <div class="container header-content">
+      <a href="index.html" class="brand-logo">
+        <span>⚔️</span>
+        <span>OTAKU <span>MARKET</span></span>
+      </a>
+
+      <div class="header-controls">
+        <select id="langSelect" class="header-select" aria-label="Langue">
+          <option value="fr">🇫🇷 FR</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="ja">🇯🇵 日本語</option>
+        </select>
+
+        <select id="countrySelect" class="header-select" aria-label="Pays"></select>
+
+        <a href="pages/login.html" class="btn btn-outline-purple" data-i18n="nav_login">Connexion</a>
+        <a href="pages/publish.html" class="btn btn-primary" data-i18n="nav_sell">Vendre</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main>
+
+    <!-- SECTION HERO -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="eye-system-badge" id="eyeSystemBadge" title="Éveil oculaire en rotation">
+          <div class="eye-orbit-ring">
+            <svg id="powerEyeSvg" viewBox="0 0 100 100" class="power-eye-svg" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="#180712" stroke="#FF2A55" stroke-width="3" />
+              <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255, 42, 85, 0.35)" stroke-width="1.5" stroke-dasharray="5 4" />
+              <g id="eyeSpinLayer"></g>
+              <circle id="eyeCorePupil" cx="50" cy="50" r="9" fill="#09050F" stroke="#FF6B8B" stroke-width="1.5" />
+            </svg>
+          </div>
+          <span class="eye-stage-label" id="eyeStageLabel">SHARINGAN • LV.1</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n="hero_title">YOUR ANIME UNIVERSE. YOUR MARKET.</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Découvrez, achetez et vendez des produits animes et mangas partout dans le monde.
+        </p>
+
+        <form id="searchForm" class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            data-i18n-placeholder="search_placeholder"
+            placeholder="Rechercher une figurine, un manga, un cosplay..."
+          />
+          <button type="submit" class="btn btn-primary" data-i18n="search_btn">Rechercher</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CATÉGORIES -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="cat_title">Catégories Otaku</h2>
+        </div>
+        <div id="categoriesContainer" class="categories-scroll"></div>
+      </div>
+    </section>
+
+    <!-- PRODUITS RÉCENTS -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="sec_recent">Produits récents</h2>
+        </div>
+        <div id="recentProductsGrid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- PRODUITS POPULAIRES -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="sec_popular">Produits populaires</h2>
+        </div>
+        <div id="popularProductsGrid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- ARTICLES NEUFS -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="sec_new">Articles neufs</h2>
+        </div>
+        <div id="newProductsGrid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- ARTICLES D'OCCASION -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="sec_used">Articles d'occasion</h2>
+        </div>
+        <div id="usedProductsGrid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- AVERTISSEMENT PRUDENCE -->
+    <section class="container">
+      <div class="safety-banner" data-i18n="safety_warning">
+        ⚠️ Prudence : Aucun paiement n’est effectué sur le site. Organisez la remise ou la livraison directement avec le vendeur.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="main-footer">
+    <div class="container">
+      <p>⚔️ <strong>OTAKU MARKET</strong> — YOUR ANIME UNIVERSE. YOUR MARKET.</p>
+      <p>Créé par Momo • Communauté Otaku Internationale</p>
+    </div>
+  </footer>
+
+  <!-- SDK SUPABASE + SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="js/translations.js"></script>
+  <script src="js/products.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

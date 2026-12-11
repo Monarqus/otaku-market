@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mon compte — OTAKU MARKET</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/home.css" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .account-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 14px auto 36px;
+      padding: 0 12px;
+    }
+    .profile-box {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+    .form-group {
+      margin-bottom: 12px;
+      width: 100%;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      max-width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-purple);
+      background-color: var(--bg-elevated);
+      font-size: 1rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 8px var(--accent-purple-glow);
+    }
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      width: 100%;
+      padding: 11px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-purple);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-purple), #581C87);
+      color: #FFFFFF;
+      border-color: var(--accent-purple);
+    }
+    .manage-item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-purple);
+      margin-bottom: 12px;
+    }
+    .manage-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .manage-thumb {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-elevated);
+    }
+    .manage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-danger {
+      background-color: rgba(255, 92, 124, 0.14);
+      color: #FF5C7C;
+      border: 1px solid #FF5C7C;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="main-header">
+    <div class="container header-content">
+      <a href="../index.html" class="brand-logo">
+        <span>⚔️</span>
+        <span>OTAKU <span>MARKET</span></span>
+      </a>
+      <div class="header-controls">
+        <a href="publish.html" class="btn btn-primary" data-i18n="nav_sell">Vendre</a>
+        <button type="button" id="logoutBtn" class="btn btn-outline-purple" data-i18n="btn_logout">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="account-wrap">
+    <!-- PROFIL VENDEUR -->
+    <section class="system-card profile-box">
+      <h1 style="font-size: 1.3rem; margin-bottom: 4px;" data-i18n="nav_account">Mon compte</h1>
+      <p id="userEmailLabel" style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 14px; word-break: break-all;"></p>
+
+      <form id="profileForm">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="username" data-i18n="label_username">Nom d'utilisateur</label>
+            <input type="text" id="username" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="whatsapp" data-i18n="label_whatsapp">Numéro WhatsApp international (sans +)</label>
+            <input type="tel" id="whatsapp" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="country" data-i18n="label_country">Pays</label>
+            <select id="country" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="city" data-i18n="label_city">Ville</label>
+            <input type="text" id="city" class="form-control" required />
+          </div>
+        </div>
+
+        <button type="submit" id="saveProfileBtn" class="btn btn-primary" style="width: 100%;">Enregistrer le profil</button>
+        <div id="profileStatus" class="status-msg"></div>
+      </form>
+    </section>
+
+    <!-- ONGLETS -->
+    <div class="tabs-bar">
+      <button type="button" id="tabListings" class="tab-btn active">📦 Mes annonces</button>
+      <button type="button" id="tabFavorites" class="tab-btn">💜 Mes favoris</button>
+    </div>
+
+    <div id="listingsPanel"></div>
+    <div id="favoritesPanel" style="display: none;"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase.js"></script>
+  <script src="../js/translations.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/products.js"></script>
+  <script>
+    function extractStoragePathFromUrl(imageUrl) {
+      if (!imageUrl || !imageUrl.includes('/product-images/')) return null;
+      const parts = imageUrl.split('/product-images/');
+      return parts[1] ? decodeURIComponent(parts[1].split('?')[0]) : null;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await requireAuth('login.html');
+      if (!user) return;
+
+      document.getElementById('userEmailLabel').textContent = `Connecté en tant que : ${user.email}`;
+
+      const countrySelect = document.getElementById('country');
+      const usernameInput = document.getElementById('username');
+      const whatsappInput = document.getElementById('whatsapp');
+      const cityInput = document.getElementById('city');
+      const profileForm = document.getElementById('profileForm');
+      const profileStatus = document.getElementById('profileStatus');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const countries = COUNTRIES_DATA.filter((c) => c.code !== 'ALL');
+      countrySelect.innerHTML = countries
+        .map((c) => `<option value="${c.code}">${c.flag} ${c.name}</option>`)
+        .join('');
+
+      const { data: profile } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        usernameInput.value = profile.username || '';
+        whatsappInput.value = profile.whatsapp_number || '';
+        cityInput.value = profile.city || '';
+        if (profile.country_code) countrySelect.value = profile.country_code;
+      }
+
+      logoutBtn.addEventListener('click', () => logoutUser('../index.html'));
+
+      profileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('saveProfileBtn');
+        saveBtn.disabled = true;
+        profileStatus.textContent = 'Enregistrement...';
+        profileStatus.style.color = 'var(--text-muted)';
+
+        const selectedCountry = countries.find((c) => c.code === countrySelect.value);
+        const cleanWa = sanitizeWhatsAppNumber(whatsappInput.value);
+
+        try {
+          const { error } = await supabaseClient
+            .from('profiles')
+            .upsert({
+              id: user.id,
+              username: usernameInput.value.trim(),
+              whatsapp_number: cleanWa,
+              country: selectedCountry ? selectedCountry.name : countrySelect.value,
+              country_code: countrySelect.value,
+              preferred_currency: selectedCountry ? selectedCountry.currency : 'CDF',
+              city: cityInput.value.trim(),
+              updated_at: new Date().toISOString()
+            });
+
+          if (error) throw error;
+          profileStatus.textContent = '✅ Profil mis à jour !';
+          profileStatus.style.color = 'var(--accent-whatsapp)';
+        } catch (err) {
+          profileStatus.textContent = '❌ ' + err.message;
+          profileStatus.style.color = '#FF5C7C';
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      const listingsPanel = document.getElementById('listingsPanel');
+      const favoritesPanel = document.getElementById('favoritesPanel');
+      const tabListings = document.getElementById('tabListings');
+      const tabFavorites = document.getElementById('tabFavorites');
+
+      tabListings.addEventListener('click', () => {
+        tabListings.classList.add('active');
+        tabFavorites.classList.remove('active');
+        listingsPanel.style.display = 'block';
+        favoritesPanel.style.display = 'none';
+      });
+
+      tabFavorites.addEventListener('click', () => {
+        tabFavorites.classList.add('active');
+        tabListings.classList.remove('active');
+        listingsPanel.style.display = 'none';
+        favoritesPanel.style.display = 'block';
+      });
+
+      async function loadMyListings() {
+        const { data: items, error } = await supabaseClient
+          .from('products')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          listingsPanel.innerHTML = `<p style="color:#FF5C7C;">Erreur : ${escapeHtml(error.message)}</p>`;
+          return;
+        }
+
+        if (!items || items.length === 0) {
+          listingsPanel.innerHTML = `
+            <div class="system-card" style="padding:20px;text-align:center;">
+              <p style="color:var(--text-muted);margin-bottom:12px;">Tu n'as encore publié aucune annonce.</p>
+              <a href="publish.html" class="btn btn-primary">Publier ma première annonce</a>
+            </div>
+          `;
+          return;
+        }
+
+        listingsPanel.innerHTML = items
+          .map((item) => {
+            const imgSrc = item.image_url ? escapeHtml(item.image_url) : '../assets/images/placeholder.png';
+            return `
+              <div class="manage-item">
+                <div class="manage-left">
+                  <img src="${imgSrc}" alt="${escapeHtml(item.title)}" class="manage-thumb" onerror="this.style.display='none';" />
+                  <div>
+                    <a href="product.html?id=${encodeURIComponent(item.id)}" style="font-weight:700;font-size:1rem;">${escapeHtml(item.title)}</a>
+                    <div style="color:var(--accent-orange);font-weight:700;font-size:0.9rem;">${formatProductPrice(item)}</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);">
+                      ${item.is_sold ? '🔴 Vendu' : '🟢 Disponible'} • ${escapeHtml(item.city || '')}
+                    </div>
+                  </div>
+                </div>
+                <div class="manage-actions">
+                  <button type="button" class="btn btn-outline-purple toggle-sold-btn" data-id="${escapeHtml(item.id)}" data-sold="${Boolean(item.is_sold)}">
+                    ${item.is_sold ? 'Marquer disponible' : 'Marquer vendu'}
+                  </button>
+                  <button type="button" class="btn btn-danger delete-item-btn" data-id="${escapeHtml(item.id)}" data-img="${escapeHtml(item.image_url || '')}">
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        listingsPanel.querySelectorAll('.toggle-sold-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const currentlySold = btn.getAttribute('data-sold') === 'true';
+            await supabaseClient
+              .from('products')
+              .update({ is_sold: !currentlySold })
+              .eq('id', id)
+              .eq('user_id', user.id);
+            await loadMyListings();
+          });
+        });
+
+        listingsPanel.querySelectorAll('.delete-item-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const imgUrl = btn.getAttribute('data-img');
+            const storagePath = extractStoragePathFromUrl(imgUrl);
+
+            if (storagePath) {
+              await supabaseClient.storage.from('product-images').remove([storagePath]);
+            }
+
+            await supabaseClient
+              .from('products')
+              .delete()
+              .eq('id', id)
+              .eq('user_id', user.id);
+
+            await loadMyListings();
+          });
+        });
+      }
+
+      async function loadMyFavorites() {
+        const { data: favs, error } = await supabaseClient
+          .from('favorites')
+          .select('product_id, products(*)')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          favoritesPanel.innerHTML = `<p style="color:#FF5C7C;">Erreur : ${escapeHtml(error.message)}</p>`;
+          return;
+        }
+
+        const validProducts = (favs || []).map((f) => f.products).filter(Boolean);
+
+        if (validProducts.length === 0) {
+          favoritesPanel.innerHTML = `<div class="system-card" style="padding:20px;text-align:center;color:var(--text-muted);">Aucun produit dans tes favoris pour le moment.</div>`;
+          return;
+        }
+
+        favoritesPanel.innerHTML = `<div class="products-grid">${validProducts.map(createProductCard).join('')}</div>`;
+      }
+
+      await loadMyListings();
+      await loadMyFavorites();
+    });
+  </script>
+</body>
+</html>
